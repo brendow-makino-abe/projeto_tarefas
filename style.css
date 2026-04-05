@@ -525,6 +525,50 @@ body {
     gap: 16px;
   }
 
+  /* ═══════════════════════════════════════════════════
+   AJUSTES ESPECÍFICOS: iPHONE 11 / XR (414x896)
+═══════════════════════════════════════════════════ */
+@media only screen and (device-width: 414px) and (device-height: 896px) {
+  :root {
+    /* Aumenta um pouco os raios para combinar com a curvatura do iPhone 11 */
+    --radius: 16px;
+  }
+
+  body {
+    /* Garante que o conteúdo não fique "colado" no topo ou na base do iPhone */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .header {
+    /* Ajusta o header para acomodar o Notch (recorte da câmera) */
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .main {
+    /* Aumenta o espaçamento lateral para 20px (padrão iOS) */
+    padding: 24px 20px 100px;
+    gap: 18px;
+  }
+
+  /* Melhora a área de clique para os dedos no iPhone */
+  .add-form__btn, 
+  .task-item__check, 
+  .task-item__delete {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .add-form__input {
+    font-size: 16px; /* Evita que o iOS dê zoom automático ao focar no campo */
+  }
+
+  /* Afasta a lista da barra de gestos inferior para facilitar o toque */
+  .task-list {
+    margin-bottom: 40px;
+  }
+}
+
   /* Formulário: input ocupa toda a largura */
   .add-form__field {
     padding: 5px 5px 5px 14px;
@@ -580,9 +624,10 @@ body {
 
   /* Meta (contador + limpar) */
   .tasks-meta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
 }
 
@@ -606,13 +651,6 @@ body {
   }
 }
 
-/* Foca em telas com a largura exata do iPhone 11 */
-@media only screen and (device-width: 414px) and (device-height: 896px) {
-    /* Seus ajustes aqui */
-    .container {
-        padding: 20px;
-    }
-}
 
 /* ═══════════════════════════════════════════════════
    SCROLLBAR (detalhe visual)
