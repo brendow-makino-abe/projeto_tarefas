@@ -1,13 +1,18 @@
 /* ═══════════════════════════════════════════════════════════════
-   app.js — Todo App
+   app.js — Todo App · Fase 2
    Estrutura:
-     1. Estado da aplicação
-     2. Persistência (localStorage)
-     3. Renderização
-     4. Ações (adicionar, deletar, concluir, limpar)
-     5. Filtros
-     6. Dark Mode
-     7. Inicialização
+     1.  Estado da aplicação
+     2.  Persistência (localStorage)
+     3.  Fuso horário — UTC-3 (Brasília)
+     4.  Renderização
+     5.  Ações (adicionar, deletar, concluir, limpar)
+     6.  Filtros
+     7.  Dark Mode
+     8.  Urgência — badge configurável + setInterval
+     9.  Notificações (Notifications API)
+     10. Painel de configurações
+     11. Formulário + eventos
+     12. Inicialização
 ═══════════════════════════════════════════════════════════════ */
 
 
@@ -17,16 +22,20 @@
 ───────────────────────────────────────────────────────────────
    Cada tarefa tem a forma:
    {
-     id:        string  — identificador único (timestamp)
-     text:      string  — texto da tarefa
-     done:      boolean — se está concluída
-     createdAt: number  — timestamp de criação
+     id:          string   — identificador único (timestamp)
+     text:        string   — texto da tarefa
+     done:        boolean  — se está concluída
+     createdAt:   number   — timestamp de criação
+     deadline:    string   — ISO ex: "2025-06-15T14:30"
+     notifiedAt:  string[] — alertas já disparados
+                             ex: ["midnight","60min","30min","exact"]
    }
-───────────────────────────────────────────────────────────────*/
+─────────────────────────────────────────────────────────────*/
 
 const state = {
-  tasks:         [],        // array com todas as tarefas
-  currentFilter: 'all',     // 'all' | 'active' | 'completed'
+  tasks:          [],
+  currentFilter:  'all',    // 'all' | 'active' | 'completed'
+  urgencyMinutes: 1440,     // gatilho do badge: 60 = 1h | 1440 = 1 dia
 };
 
 
@@ -36,7 +45,8 @@ const state = {
    Assim os dados sobrevivem ao recarregar a página.
 ─────────────────────────────────────────────────────────────*/
 
-const STORAGE_KEY = 'todo-app:tasks';
+const STORAGE_KEY  = 'todo-app:tasks';
+const SETTINGS_KEY = 'todo-app:settings';
 
 /**
  * Salva o array de tarefas no localStorage como JSON.
@@ -59,9 +69,92 @@ function loadTasks() {
   }
 }
 
+/**
+ * Salva as configurações (urgencyMinutes) no localStorage.
+ */
+function saveSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+    urgencyMinutes: state.urgencyMinutes,
+  }));
+}
+
+/**
+ * Carrega as configurações do localStorage.
+ */
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      state.urgencyMinutes = s.urgencyMinutes ?? 1440;
+    }
+  } catch {
+    // mantém o padrão
+  }
+}
+
 
 /* ─────────────────────────────────────────────────────────────
-   3. RENDERIZAÇÃO
+   3. FUSO HORÁRIO — UTC-3 (Brasília)
+
+   O JavaScript trabalha internamente com UTC.
+   Para exibir e interpretar datas no fuso de Brasília (UTC-3),
+   usamos um offset fixo de -3 horas.
+
+   Nota: o Brasil não adota mais horário de verão desde 2019,
+   então UTC-3 é fixo o ano todo para a maior parte do país.
+─────────────────────────────────────────────────────────────*/
+
+/**
+ * Formata o prazo para exibição amigável.
+ * Ex: "15/06 às 14:30"
+ *
+ * @param {string} isoString — ex: "2025-06-15T14:30"
+ * @returns {string}
+ */
+function formatDeadline(isoString) {
+  const d     = new Date(isoString);
+  const day   = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const hour  = String(d.getHours()).padStart(2, '0');
+  const min   = String(d.getMinutes()).padStart(2, '0');
+  return `${day}/${month} às ${hour}:${min}`;
+}
+
+/**
+ * Retorna a data atual no fuso de Brasília (UTC-3).
+ * Usado para comparar com os prazos das tarefas.
+ */
+function nowBrasilia() {
+  const TZ_OFFSET_MS = -3 * 60 * 60 * 1000;
+  return new Date(Date.now() + TZ_OFFSET_MS);
+}
+
+/**
+ * Retorna "hoje", "amanhã" ou a data formatada.
+ * Usado na notificação de meia-noite.
+ *
+ * @param {string} isoString
+ * @returns {string}
+ */
+function friendlyDate(isoString) {
+  const deadline = new Date(isoString);
+  const today    = nowBrasilia();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const dDay   = deadline.getDate();
+  const dMonth = deadline.getMonth();
+
+  if (dDay === today.getDate()    && dMonth === today.getMonth())    return 'hoje';
+  if (dDay === tomorrow.getDate() && dMonth === tomorrow.getMonth()) return 'amanhã';
+
+  return formatDeadline(isoString);
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   4. RENDERIZAÇÃO
    Responsável por atualizar o que o usuário vê na tela.
    Regra: sempre que o estado mudar, chame render().
 ─────────────────────────────────────────────────────────────*/
@@ -85,11 +178,26 @@ function getFilteredTasks() {
 }
 
 /**
+ * Calcula o status de urgência de uma tarefa.
+ *
+ * @param {Object} task
+ * @returns {'overdue'|'urgent'|'normal'}
+ */
+function getUrgencyStatus(task) {
+  if (task.done || !task.deadline) return 'normal';
+
+  const now          = Date.now();
+  const deadlineTime = new Date(task.deadline).getTime();
+  const diffMinutes  = (deadlineTime - now) / 60000;
+
+  if (diffMinutes < 0)                        return 'overdue'; // já passou
+  if (diffMinutes <= state.urgencyMinutes)     return 'urgent';  // dentro do gatilho
+  return 'normal';
+}
+
+/**
  * Cria um elemento <li> para uma tarefa
  * usando o <template> definido no HTML.
- *
- * Usar template é mais eficiente do que montar
- * strings de HTML dentro do JS (evita XSS também).
  *
  * @param {Object} task — objeto da tarefa
  * @returns {HTMLElement}
@@ -103,9 +211,19 @@ function createTaskElement(task) {
   li.dataset.id = task.id;
   li.querySelector('.task-item__text').textContent = task.text;
 
-  // Se já está concluída, aplica a classe visual
+  // Prazo formatado
+  if (task.deadline) {
+    li.querySelector('.task-item__deadline').textContent =
+      `📅 ${formatDeadline(task.deadline)}`;
+  }
+
+  // Aplica status visual
   if (task.done) {
     li.classList.add('task-item--done');
+  } else {
+    const status = getUrgencyStatus(task);
+    if (status === 'overdue') li.classList.add('task-item--overdue');
+    if (status === 'urgent')  li.classList.add('task-item--urgent');
   }
 
   // Evento: marcar/desmarcar como concluída
@@ -124,9 +242,6 @@ function createTaskElement(task) {
 /**
  * Renderiza a lista completa na tela.
  * Limpa o que estava antes e redesenha tudo.
- *
- * Isso é intencional: manter a lista sincronizada
- * com o estado é mais simples do que fazer updates parciais.
  */
 function render() {
   const filtered = getFilteredTasks();
@@ -160,32 +275,37 @@ function updateCounter() {
 
 
 /* ─────────────────────────────────────────────────────────────
-   4. AÇÕES
+   5. AÇÕES
    Cada ação: modifica o estado → salva → renderiza.
    Esse ciclo garante que a tela sempre reflete a realidade.
 ─────────────────────────────────────────────────────────────*/
 
 /**
  * Adiciona uma nova tarefa ao estado.
- * @param {string} text — texto digitado pelo usuário
+ *
+ * @param {string} text     — texto digitado pelo usuário
+ * @param {string} deadline — ISO string ex: "2025-06-15T14:30"
  */
-function addTask(text) {
+function addTask(text, deadline) {
   const trimmed = text.trim();
-
-  // Ignora se estiver vazio
-  if (!trimmed) return;
+  if (!trimmed || !deadline) return;
 
   const newTask = {
-    id:        String(Date.now()),   // ID único baseado no tempo
-    text:      trimmed,
-    done:      false,
-    createdAt: Date.now(),
+    id:         String(Date.now()),  // ID único baseado no tempo
+    text:       trimmed,
+    done:       false,
+    createdAt:  Date.now(),
+    deadline:   deadline,            // ex: "2025-06-15T14:30"
+    notifiedAt: [],                  // alertas já disparados
   };
 
   // Adiciona no início da lista (mais recente primeiro)
   state.tasks.unshift(newTask);
-
   saveTasks();
+
+  // Agenda as 4 notificações para esta tarefa
+  scheduleNotifications(newTask);
+
   render();
 }
 
@@ -259,7 +379,7 @@ function clearCompleted() {
 
 
 /* ─────────────────────────────────────────────────────────────
-   5. FILTROS
+   6. FILTROS
    Atualiza qual filtro está ativo e re-renderiza.
 ─────────────────────────────────────────────────────────────*/
 
@@ -287,7 +407,7 @@ filterBtns.forEach(btn => {
 
 
 /* ─────────────────────────────────────────────────────────────
-   6. DARK MODE
+   7. DARK MODE
    Alterna o atributo data-theme no <html>.
    O CSS faz o resto via [data-theme="dark"] { ... }
 ─────────────────────────────────────────────────────────────*/
@@ -331,18 +451,276 @@ function loadTheme() {
 
 
 /* ─────────────────────────────────────────────────────────────
-   7. EVENTOS DO FORMULÁRIO E BOTÃO LIMPAR
+   8. URGÊNCIA — badge configurável
+
+   O setInterval verifica a cada 60 segundos se algum item
+   mudou de status (urgente/atrasado) e atualiza os badges
+   sem precisar re-renderizar a lista inteira.
+─────────────────────────────────────────────────────────────*/
+
+/**
+ * Atualiza as classes de urgência de todos os itens visíveis
+ * sem re-renderizar a lista inteira (mais eficiente).
+ */
+function refreshUrgencyClasses() {
+  const items = taskList.querySelectorAll('.task-item');
+  items.forEach(li => {
+    const task = state.tasks.find(t => t.id === li.dataset.id);
+    if (!task || task.done) return;
+
+    const status = getUrgencyStatus(task);
+    li.classList.toggle('task-item--urgent',  status === 'urgent');
+    li.classList.toggle('task-item--overdue', status === 'overdue');
+  });
+}
+
+// Verifica urgência a cada 60 segundos automaticamente
+setInterval(refreshUrgencyClasses, 60_000);
+
+
+/* ─────────────────────────────────────────────────────────────
+   9. NOTIFICAÇÕES (Notifications API)
+
+   Fluxo:
+     a) Solicita permissão ao usuário (uma vez)
+     b) Para cada tarefa, agenda 4 alertas via setTimeout:
+        - às 00:00 do dia do prazo  → "Hoje você tem: X"
+        - 60 minutos antes          → "Em 1 hora: X"
+        - 30 minutos antes          → "Em 30 minutos: X"
+        - no momento exato          → "Agora: X"
+     c) notifiedAt[] evita repetir alertas já enviados
+
+   LIMITAÇÃO DOCUMENTADA:
+     setTimeout é cancelado se o navegador for fechado.
+     Para notificações com navegador fechado, seria necessário
+     Firebase Cloud Messaging + Service Worker com Push API.
+     (Roadmap: Fase 3)
+─────────────────────────────────────────────────────────────*/
+
+/**
+ * Solicita permissão para enviar notificações.
+ * @returns {Promise<boolean>}
+ */
+async function requestNotificationPermission() {
+  if (!('Notification' in window)) {
+    console.warn('Este navegador não suporta notificações.');
+    return false;
+  }
+  if (Notification.permission === 'granted') return true;
+  if (Notification.permission === 'denied')  return false;
+
+  const result = await Notification.requestPermission();
+  return result === 'granted';
+}
+
+/**
+ * Dispara uma notificação imediata.
+ * Usa o Service Worker se disponível (funciona sem aba em foco).
+ *
+ * @param {string} title
+ * @param {string} body
+ */
+function fireNotification(title, body) {
+  if (Notification.permission !== 'granted') return;
+
+  if (navigator.serviceWorker?.controller) {
+    // Via SW: funciona mesmo com a aba em background
+    navigator.serviceWorker.controller.postMessage({
+      type: 'SHOW_NOTIFICATION',
+      title,
+      body,
+    });
+  } else {
+    // Fallback direto (requer aba em foco)
+    new Notification(title, { body, icon: '📋' });
+  }
+}
+
+/**
+ * Agenda os 4 alertas para uma tarefa.
+ * Só agenda alertas que ainda não foram disparados e estão no futuro.
+ *
+ * @param {Object} task
+ */
+function scheduleNotifications(task) {
+  if (!task.deadline || task.done) return;
+
+  const deadlineMs = new Date(task.deadline).getTime();
+  const now        = Date.now();
+
+  // Os 4 momentos de alerta
+  const alerts = [
+    {
+      key:    'midnight',
+      // às 00:00 do dia do prazo
+      timeMs: (() => {
+        const d = new Date(task.deadline);
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+      })(),
+      title:  '📋 Lembrete de hoje',
+      body:   `Hoje você tem: ${task.text}`,
+    },
+    {
+      key:    '60min',
+      timeMs: deadlineMs - 60 * 60 * 1000,
+      title:  '⏰ Em 1 hora',
+      body:   `${task.text}`,
+    },
+    {
+      key:    '30min',
+      timeMs: deadlineMs - 30 * 60 * 1000,
+      title:  '⚡ Em 30 minutos',
+      body:   `${task.text}`,
+    },
+    {
+      key:    'exact',
+      timeMs: deadlineMs,
+      title:  '🔔 Agora!',
+      body:   `Prazo: ${task.text}`,
+    },
+  ];
+
+  alerts.forEach(alert => {
+    // Pula se já foi disparado
+    if (task.notifiedAt.includes(alert.key)) return;
+
+    const delay = alert.timeMs - now;
+
+    // Só agenda se ainda está no futuro
+    if (delay <= 0) return;
+
+    setTimeout(() => {
+      // Reverifica se a tarefa ainda existe e não foi concluída
+      const current = state.tasks.find(t => t.id === task.id);
+      if (!current || current.done) return;
+
+      fireNotification(alert.title, alert.body);
+
+      // Marca como notificado para não repetir
+      current.notifiedAt.push(alert.key);
+      saveTasks();
+    }, delay);
+  });
+}
+
+/**
+ * Re-agenda notificações de todas as tarefas ao carregar a página.
+ * Necessário porque os setTimeout são perdidos ao recarregar.
+ */
+function scheduleAllNotifications() {
+  state.tasks.forEach(task => {
+    if (!task.done) scheduleNotifications(task);
+  });
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   10. PAINEL DE CONFIGURAÇÕES
+─────────────────────────────────────────────────────────────*/
+
+const settingsPanel    = document.getElementById('settingsPanel');
+const settingsOverlay  = document.getElementById('settingsOverlay');
+const btnSettings      = document.getElementById('btnSettings');
+const btnCloseSettings = document.getElementById('btnCloseSettings');
+
+function openSettings() {
+  settingsPanel.classList.add('settings-panel--open');
+  settingsOverlay.classList.add('settings-overlay--visible');
+  settingsPanel.setAttribute('aria-hidden', 'false');
+}
+
+function closeSettings() {
+  settingsPanel.classList.remove('settings-panel--open');
+  settingsOverlay.classList.remove('settings-overlay--visible');
+  settingsPanel.setAttribute('aria-hidden', 'true');
+}
+
+btnSettings.addEventListener('click', openSettings);
+btnCloseSettings.addEventListener('click', closeSettings);
+settingsOverlay.addEventListener('click', closeSettings);
+
+// Opções de urgência — troca o gatilho do badge
+document.getElementById('urgencyOptions').addEventListener('click', (e) => {
+  const btn = e.target.closest('.settings-option');
+  if (!btn) return;
+
+  const minutes = Number(btn.dataset.urgency);
+  state.urgencyMinutes = minutes;
+  saveSettings();
+
+  // Atualiza visual dos botões
+  document.querySelectorAll('.settings-option').forEach(b => {
+    b.classList.toggle('settings-option--active', b.dataset.urgency === String(minutes));
+  });
+
+  // Atualiza badges imediatamente sem esperar o próximo tick
+  refreshUrgencyClasses();
+});
+
+// Botão de teste de notificação
+document.getElementById('btnTestNotify').addEventListener('click', async () => {
+  const granted = await requestNotificationPermission();
+  if (granted) {
+    fireNotification('✅ Notificações ativas!', 'Os alertas do Todo App estão funcionando.');
+  } else {
+    alert('Permissão de notificação negada. Habilite nas configurações do navegador.');
+  }
+});
+
+/**
+ * Aplica o estado salvo nas opções do painel ao carregar.
+ */
+function syncSettingsUI() {
+  document.querySelectorAll('.settings-option').forEach(btn => {
+    btn.classList.toggle(
+      'settings-option--active',
+      Number(btn.dataset.urgency) === state.urgencyMinutes
+    );
+  });
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   11. FORMULÁRIO — eventos
 ─────────────────────────────────────────────────────────────*/
 
 const addForm   = document.getElementById('addForm');
 const taskInput = document.getElementById('taskInput');
+const taskDate  = document.getElementById('taskDate');
+const taskTime  = document.getElementById('taskTime');
+
+/**
+ * Define a data mínima do input como hoje.
+ * Impede que o usuário selecione datas no passado.
+ */
+function setMinDate() {
+  const today = new Date();
+  const yyyy  = today.getFullYear();
+  const mm    = String(today.getMonth() + 1).padStart(2, '0');
+  const dd    = String(today.getDate()).padStart(2, '0');
+  taskDate.min = `${yyyy}-${mm}-${dd}`;
+}
 
 // Submit do formulário (Enter ou clique no botão +)
-addForm.addEventListener('submit', (e) => {
+addForm.addEventListener('submit', async (e) => {
   e.preventDefault(); // impede o reload da página
-  addTask(taskInput.value);
-  taskInput.value = ''; // limpa o campo após adicionar
-  taskInput.focus();    // mantém o foco para digitar a próxima
+
+  const text     = taskInput.value;
+  const date     = taskDate.value;    // ex: "2025-06-15"
+  const time     = taskTime.value;    // ex: "14:30"
+  const deadline = `${date}T${time}`; // ex: "2025-06-15T14:30"
+
+  // Solicita permissão de notificação no primeiro uso
+  await requestNotificationPermission();
+
+  addTask(text, deadline);
+
+  // Limpa o formulário
+  taskInput.value = '';
+  taskDate.value  = '';
+  taskTime.value  = '';
+  taskInput.focus(); // mantém o foco para digitar a próxima
 });
 
 // Botão "Limpar concluídas"
@@ -350,14 +728,18 @@ document.getElementById('btnClearCompleted').addEventListener('click', clearComp
 
 
 /* ─────────────────────────────────────────────────────────────
-   8. INICIALIZAÇÃO
+   12. INICIALIZAÇÃO
    Ponto de entrada: roda quando a página carrega.
 ─────────────────────────────────────────────────────────────*/
 
 function init() {
-  loadTheme();               // 1. aplica o tema salvo
-  state.tasks = loadTasks(); // 2. carrega tarefas do localStorage
-  render();                  // 3. desenha a lista na tela
+  loadTheme();                  // 1. aplica o tema salvo ou preferência do SO
+  loadSettings();               // 2. carrega configurações (urgencyMinutes)
+  syncSettingsUI();             // 3. atualiza visual do painel de config
+  state.tasks = loadTasks();    // 4. carrega tarefas do localStorage
+  render();                     // 5. renderiza lista na tela
+  setMinDate();                 // 6. bloqueia datas passadas no calendário
+  scheduleAllNotifications();   // 7. re-agenda alertas das tarefas existentes
 }
 
 // DOMContentLoaded garante que o HTML já está pronto

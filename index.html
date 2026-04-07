@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style/style.css" />
 </head>
 <body>
 
@@ -21,13 +21,61 @@
         <h1 class="header__title">tasks.</h1>
       </div>
 
-      <!-- Botão Dark Mode -->
-      <button class="btn-theme" id="btnTheme" aria-label="Alternar tema">
-        <span class="btn-theme__icon btn-theme__icon--light">☀︎</span>
-        <span class="btn-theme__icon btn-theme__icon--dark">☽</span>
-      </button>
+      <div class="header__actions">
+        <!-- Botão Configurações -->
+        <button class="btn-icon" id="btnSettings" aria-label="Configurações">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.22 3.22l1.41 1.41M13.37 13.37l1.41 1.41M3.22 14.78l1.41-1.41M13.37 4.63l1.41-1.41" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Botão Dark Mode -->
+        <button class="btn-theme" id="btnTheme" aria-label="Alternar tema">
+          <span class="btn-theme__icon btn-theme__icon--light">☀︎</span>
+          <span class="btn-theme__icon btn-theme__icon--dark">☽</span>
+        </button>
+      </div>
     </div>
   </header>
+
+  <!-- ═══════════════════════════════════════
+       PAINEL DE CONFIGURAÇÕES (oculto por padrão)
+  ═══════════════════════════════════════ -->
+  <aside class="settings-panel" id="settingsPanel" aria-hidden="true">
+    <div class="settings-panel__inner">
+      <div class="settings-panel__header">
+        <h2 class="settings-panel__title">Configurações</h2>
+        <button class="btn-icon" id="btnCloseSettings" aria-label="Fechar configurações">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Gatilho do badge Urgente -->
+      <div class="settings-group">
+        <label class="settings-label">
+          ⚡ Badge "Urgente" aparece com quanto de antecedência?
+        </label>
+        <div class="settings-options" id="urgencyOptions">
+          <button class="settings-option" data-urgency="60">1 hora antes</button>
+          <button class="settings-option settings-option--active" data-urgency="1440">1 dia antes</button>
+        </div>
+      </div>
+
+      <!-- Info sobre notificações -->
+      <div class="settings-group">
+        <label class="settings-label">🔔 Notificações</label>
+        <p class="settings-info">
+          Alertas disparados enquanto o app está aberto:<br>
+          às 00:00 do dia · 1h antes · 30min antes · no prazo
+        </p>
+        <button class="btn-notify-test" id="btnTestNotify">Testar notificação</button>
+      </div>
+    </div>
+  </aside>
+  <div class="settings-overlay" id="settingsOverlay"></div>
 
   <!-- ═══════════════════════════════════════
        MAIN
@@ -37,6 +85,7 @@
     <!-- Formulário de adicionar tarefa -->
     <section class="add-section">
       <form class="add-form" id="addForm">
+        <!-- Linha 1: input de texto -->
         <div class="add-form__field">
           <input
             class="add-form__input"
@@ -45,6 +94,25 @@
             placeholder="Nova tarefa..."
             autocomplete="off"
             maxlength="120"
+            required
+          />
+        </div>
+
+        <!-- Linha 2: data + hora + botão adicionar -->
+        <div class="add-form__row">
+          <input
+            class="add-form__date"
+            type="date"
+            id="taskDate"
+            required
+            aria-label="Data do prazo"
+          />
+          <input
+            class="add-form__time"
+            type="time"
+            id="taskTime"
+            required
+            aria-label="Hora do prazo"
           />
           <button class="add-form__btn" type="submit" aria-label="Adicionar tarefa">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -86,6 +154,8 @@
 
   <!-- ═══════════════════════════════════════
        TEMPLATE — item de tarefa (clonado via JS)
+       Atualizado na Fase 2: inclui .task-item__body,
+       .task-item__meta, deadline e badges
   ═══════════════════════════════════════ -->
   <template id="taskTemplate">
     <li class="task-item" data-id="">
@@ -94,7 +164,14 @@
           <path d="M2 7l4 4 6-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
-      <span class="task-item__text"></span>
+      <div class="task-item__body">
+        <span class="task-item__text"></span>
+        <div class="task-item__meta">
+          <span class="task-item__deadline"></span>
+          <span class="task-item__badge" aria-label="Urgente">⚡ Urgente</span>
+          <span class="task-item__overdue" aria-label="Atrasada">🔴 Atrasada</span>
+        </div>
+      </div>
       <button class="task-item__delete" aria-label="Deletar tarefa">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
           <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -104,5 +181,17 @@
   </template>
 
   <script src="app.js"></script>
+
+  <!-- Registro do Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('✓ Service Worker registrado:', reg.scope))
+          .catch(err => console.error('✗ Falha no Service Worker:', err));
+      });
+    }
+  </script>
+
 </body>
 </html>
