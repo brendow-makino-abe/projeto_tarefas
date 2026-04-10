@@ -85,8 +85,8 @@
     <!-- Formulário de adicionar tarefa -->
     <section class="add-section">
       <form class="add-form" id="addForm">
-        <!-- Linha 1: input de texto -->
-        <div class="add-form__field">
+        <!-- Texto + data/hora no mesmo cartão (alinhado ao input principal) -->
+        <div class="add-form__field add-form__field--stacked">
           <input
             class="add-form__input"
             type="text"
@@ -96,29 +96,27 @@
             maxlength="120"
             required
           />
-        </div>
-
-        <!-- Linha 2: data + hora + botão adicionar -->
-        <div class="add-form__row">
-          <input
-            class="add-form__date"
-            type="date"
-            id="taskDate"
-            required
-            aria-label="Data do prazo"
-          />
-          <input
-            class="add-form__time"
-            type="time"
-            id="taskTime"
-            required
-            aria-label="Hora do prazo"
-          />
-          <button class="add-form__btn" type="submit" aria-label="Adicionar tarefa">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-          </button>
+          <div class="add-form__row add-form__row--schedule">
+            <input
+              class="add-form__date"
+              type="date"
+              id="taskDate"
+              required
+              aria-label="Data do prazo"
+            />
+            <input
+              class="add-form__time"
+              type="time"
+              id="taskTime"
+              required
+              aria-label="Hora do prazo"
+            />
+            <button class="add-form__btn" type="submit" aria-label="Adicionar tarefa">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
         </div>
       </form>
     </section>

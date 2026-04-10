@@ -49,6 +49,18 @@
     flex-shrink: 0;
   }
 
+  .add-form__field--stacked .add-form__date,
+  .add-form__field--stacked .add-form__time {
+    min-height: 46px;
+    height: 46px;
+    padding: 0 8px;
+    font-size: 0.8125rem;
+  }
+
+  .add-form__field--stacked .add-form__input {
+    min-height: 44px;
+  }
+
   /* Filtros: distribuídos igualmente e sem cortar */
   .filters {
     display: grid;
