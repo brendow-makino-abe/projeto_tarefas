@@ -427,10 +427,18 @@ function applyTheme(theme) {
 
 /**
  * Alterna entre light e dark.
+ * Também atualiza o tema do Flatpickr se estiver aberto.
  */
 function toggleTheme() {
   const current = htmlEl.getAttribute('data-theme');
   applyTheme(current === 'dark' ? 'light' : 'dark');
+
+  // Sincroniza o tema do Flatpickr imediatamente
+  const fp = taskDatetime?._flatpickr;
+  if (fp?.calendarContainer) {
+    const isDark = htmlEl.getAttribute('data-theme') === 'dark';
+    fp.calendarContainer.classList.toggle('flatpickr-dark', isDark);
+  }
 }
 
 btnTheme.addEventListener('click', toggleTheme);
@@ -685,31 +693,66 @@ function syncSettingsUI() {
    11. FORMULÁRIO — eventos
 ─────────────────────────────────────────────────────────────*/
 
-const addForm   = document.getElementById('addForm');
-const taskInput = document.getElementById('taskInput');
-const taskDate  = document.getElementById('taskDate');
-const taskTime  = document.getElementById('taskTime');
+const addForm       = document.getElementById('addForm');
+const taskInput     = document.getElementById('taskInput');
+const taskDatetime  = document.getElementById('taskDatetime');
+
+// Valor ISO montado pelo Flatpickr — ex: "2025-06-15T14:30"
+let selectedDeadline = '';
 
 /**
- * Define a data mínima do input como hoje.
- * Impede que o usuário selecione datas no passado.
+ * Inicializa o Flatpickr no input unificado de data+hora.
+ * enableTime: true  → ativa o seletor de hora
+ * dateFormat: "Y-m-d H:i" → formato interno (ISO-friendly)
+ * minDate: "today"  → bloqueia datas passadas
+ * locale: "pt"      → português brasileiro
  */
-function setMinDate() {
-  const today = new Date();
-  const yyyy  = today.getFullYear();
-  const mm    = String(today.getMonth() + 1).padStart(2, '0');
-  const dd    = String(today.getDate()).padStart(2, '0');
-  taskDate.min = `${yyyy}-${mm}-${dd}`;
+function initDatetimePicker() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+  flatpickr(taskDatetime, {
+    enableTime:    true,
+    dateFormat:    'Y-m-d H:i',  // formato que vai para selectedDeadline
+    altInput:      true,          // exibe formato amigável ao usuário
+    altFormat:     'd/m \\à\\s H:i', // ex: "15/06 às 14:30"
+    minDate:       'today',
+    time_24hr:     true,
+    locale:        'pt',
+    disableMobile: true,          // usa o picker customizado também no mobile
+    onReady(_, __, fp) {
+      // Sincroniza tema ao abrir pela primeira vez
+      fp.calendarContainer?.classList.toggle('flatpickr-dark', isDark);
+    },
+    onOpen(_, __, fp) {
+      // Garante tema correto ao abrir
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      fp.calendarContainer?.classList.toggle('flatpickr-dark', dark);
+    },
+    onChange(dates, dateStr) {
+      // Guarda o valor ISO para usar no addTask
+      selectedDeadline = dateStr; // ex: "2025-06-15 14:30"
+    },
+  });
 }
 
 // Submit do formulário (Enter ou clique no botão +)
 addForm.addEventListener('submit', async (e) => {
-  e.preventDefault(); // impede o reload da página
+  e.preventDefault();
 
-  const text     = taskInput.value;
-  const date     = taskDate.value;    // ex: "2025-06-15"
-  const time     = taskTime.value;    // ex: "14:30"
-  const deadline = `${date}T${time}`; // ex: "2025-06-15T14:30"
+  const text = taskInput.value.trim();
+
+  // Valida se data+hora foi selecionada
+  if (!text) {
+    taskInput.focus();
+    return;
+  }
+  if (!selectedDeadline) {
+    taskDatetime.focus();
+    return;
+  }
+
+  // Flatpickr retorna "YYYY-MM-DD HH:MM" — converte para ISO "YYYY-MM-DDTHH:MM"
+  const deadline = selectedDeadline.replace(' ', 'T');
 
   // Solicita permissão de notificação no primeiro uso
   await requestNotificationPermission();
@@ -718,9 +761,9 @@ addForm.addEventListener('submit', async (e) => {
 
   // Limpa o formulário
   taskInput.value = '';
-  taskDate.value  = '';
-  taskTime.value  = '';
-  taskInput.focus(); // mantém o foco para digitar a próxima
+  taskDatetime._flatpickr?.clear();  // limpa o Flatpickr
+  selectedDeadline = '';
+  taskInput.focus();
 });
 
 // Botão "Limpar concluídas"
@@ -738,7 +781,7 @@ function init() {
   syncSettingsUI();             // 3. atualiza visual do painel de config
   state.tasks = loadTasks();    // 4. carrega tarefas do localStorage
   render();                     // 5. renderiza lista na tela
-  setMinDate();                 // 6. bloqueia datas passadas no calendário
+  initDatetimePicker();         // 6. inicializa o Flatpickr
   scheduleAllNotifications();   // 7. re-agenda alertas das tarefas existentes
 }
 

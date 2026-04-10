@@ -49,11 +49,10 @@
     flex-shrink: 0;
   }
 
-  .add-form__field--stacked .add-form__date,
-  .add-form__field--stacked .add-form__time {
+  .add-form__picker-wrap .flatpickr-input {
     min-height: 46px;
     height: 46px;
-    padding: 0 8px;
+    padding: 0 10px 0 36px;
     font-size: 0.8125rem;
   }
 

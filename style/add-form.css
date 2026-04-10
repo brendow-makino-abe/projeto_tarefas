@@ -187,44 +187,262 @@
   color: var(--text-muted);
 }
 
-.add-form__date,
-.add-form__time {
+
+/* ─────────────────────────────────────────────────
+   INPUT UNIFICADO — wrapper com ícone de calendário
+───────────────────────────────────────────────── */
+.add-form__picker-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.add-form__picker-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+  z-index: 1;
+  transition: color var(--transition);
+}
+
+.add-form__picker-wrap:focus-within .add-form__picker-icon {
+  color: var(--accent);
+}
+
+/* O Flatpickr cria um altInput — estilizamos ele */
+.add-form__datetime,
+.add-form__picker-wrap .flatpickr-input {
+  width: 100%;
   font-family: var(--font-mono);
   font-size: 0.875rem;
   color: var(--text-primary);
-  background: color-mix(in srgb, var(--surface) 55%, var(--bg-card));
+  background: color-mix(in srgb, var(--surface) 40%, transparent);
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
-  box-sizing: border-box;
   min-height: 42px;
   height: 42px;
-  padding: 0 10px;
-  line-height: normal;
+  padding: 0 12px 0 36px;
   outline: none;
-  transition: border-color var(--transition), box-shadow var(--transition);
   cursor: pointer;
-  vertical-align: middle;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  box-sizing: border-box;
 }
 
-/* Dentro do cartão: fundo discreto alinhado ao “Nova tarefa” */
-.add-form__field--stacked .add-form__date,
-.add-form__field--stacked .add-form__time {
-  background: color-mix(in srgb, var(--surface) 40%, transparent);
+.add-form__datetime::placeholder,
+.add-form__picker-wrap .flatpickr-input::placeholder {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
 }
 
-.add-form__date:focus,
-.add-form__time:focus {
+.add-form__datetime:focus,
+.add-form__picker-wrap .flatpickr-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-/* Customização do picker nativo (Chrome/Edge) */
-::-webkit-calendar-picker-indicator {
-  opacity: 0.5;
-  cursor: pointer;
-  filter: var(--calendar-icon-filter, none);
+/* ═══════════════════════════════════════════════════
+   TEMA FLATPICKR — integrado ao design system
+═══════════════════════════════════════════════════ */
+
+.flatpickr-calendar {
+  font-family: var(--font-mono) !important;
+  background: var(--bg-card) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-hover) !important;
+  padding: 8px !important;
+  width: 298px !important;
 }
 
-[data-theme="dark"] {
-  --calendar-icon-filter: invert(1);
+.flatpickr-calendar.arrowTop::before,
+.flatpickr-calendar.arrowTop::after,
+.flatpickr-calendar.arrowBottom::before,
+.flatpickr-calendar.arrowBottom::after {
+  display: none !important;
+}
+
+.flatpickr-months {
+  padding: 4px 0 8px !important;
+  align-items: center;
+}
+
+.flatpickr-month {
+  height: 32px !important;
+  color: var(--text-primary) !important;
+  fill: var(--text-primary) !important;
+}
+
+.flatpickr-current-month {
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  color: var(--text-primary) !important;
+  letter-spacing: -0.02em;
+  padding-top: 4px !important;
+}
+
+.flatpickr-current-month .cur-month {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  color: var(--text-primary) !important;
+}
+
+.flatpickr-current-month .numInputWrapper input {
+  font-family: var(--font-mono) !important;
+  color: var(--text-primary) !important;
+}
+
+.flatpickr-prev-month,
+.flatpickr-next-month {
+  color: var(--text-muted) !important;
+  fill: var(--text-muted) !important;
+  padding: 6px 10px !important;
+  border-radius: var(--radius-sm) !important;
+  transition: var(--transition) !important;
+}
+
+.flatpickr-prev-month:hover,
+.flatpickr-next-month:hover {
+  color: var(--accent) !important;
+  fill: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+
+.flatpickr-weekdays {
+  background: transparent !important;
+  margin-bottom: 2px;
+}
+
+.flatpickr-weekday {
+  font-family: var(--font-mono) !important;
+  font-size: 0.68rem !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: transparent !important;
+}
+
+.flatpickr-days {
+  width: 282px !important;
+  border: none !important;
+}
+
+.dayContainer {
+  width: 282px !important;
+  min-width: 282px !important;
+  max-width: 282px !important;
+}
+
+.flatpickr-day {
+  font-family: var(--font-mono) !important;
+  font-size: 0.8rem !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  border: 1.5px solid transparent !important;
+  height: 36px !important;
+  line-height: 33px !important;
+  max-width: 36px !important;
+  transition: var(--transition) !important;
+}
+
+.flatpickr-day:hover {
+  background: var(--accent-soft) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+
+.flatpickr-day.today {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+
+.flatpickr-day.today:hover {
+  background: var(--accent-soft) !important;
+}
+
+.flatpickr-day.today.selected {
+  background: var(--accent) !important;
+  color: #fff !important;
+}
+
+.flatpickr-day.prevMonthDay,
+.flatpickr-day.nextMonthDay {
+  color: var(--text-muted) !important;
+  opacity: 0.4 !important;
+}
+
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.flatpickr-disabled:hover {
+  color: var(--text-muted) !important;
+  opacity: 0.25 !important;
+  cursor: not-allowed !important;
+  background: transparent !important;
+}
+
+.flatpickr-time {
+  border-top: 1.5px solid var(--border) !important;
+  background: transparent !important;
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+  height: 44px !important;
+}
+
+.flatpickr-time input,
+.flatpickr-time .flatpickr-time-separator {
+  font-family: var(--font-mono) !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  color: var(--text-primary) !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.flatpickr-time input:focus {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+.flatpickr-time .numInputWrapper:hover {
+  background: var(--surface) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+.flatpickr-time .arrowUp::after {
+  border-bottom-color: var(--text-muted) !important;
+}
+
+.flatpickr-time .arrowDown::after {
+  border-top-color: var(--text-muted) !important;
+}
+
+.flatpickr-time .arrowUp:hover::after {
+  border-bottom-color: var(--accent) !important;
+}
+
+.flatpickr-time .arrowDown:hover::after {
+  border-top-color: var(--accent) !important;
+}
+
+/* Animacao de entrada */
+.flatpickr-calendar.open {
+  animation: fpSlideIn 0.2s var(--transition-bounce) both;
+}
+
+@keyframes fpSlideIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }

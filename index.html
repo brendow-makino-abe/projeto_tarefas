@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style/index.css" />
+
+  <!-- Flatpickr — date/time picker customizável -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
 </head>
 <body>
 
@@ -97,20 +100,21 @@
             required
           />
           <div class="add-form__row add-form__row--schedule">
-            <input
-              class="add-form__date"
-              type="date"
-              id="taskDate"
-              required
-              aria-label="Data do prazo"
-            />
-            <input
-              class="add-form__time"
-              type="time"
-              id="taskTime"
-              required
-              aria-label="Hora do prazo"
-            />
+            <div class="add-form__picker-wrap">
+              <svg class="add-form__picker-icon" width="15" height="15" viewBox="0 0 15 15" fill="none">
+                <rect x="1" y="2.5" width="13" height="11.5" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M1 6h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M5 1v3M10 1v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <input
+                class="add-form__datetime"
+                type="text"
+                id="taskDatetime"
+                placeholder="Data e hora do prazo"
+                readonly
+                aria-label="Data e hora do prazo"
+              />
+            </div>
             <button class="add-form__btn" type="submit" aria-label="Adicionar tarefa">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
@@ -177,6 +181,10 @@
       </button>
     </li>
   </template>
+
+  <!-- Flatpickr — date/time picker -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
 
   <script src="app.js"></script>
 
