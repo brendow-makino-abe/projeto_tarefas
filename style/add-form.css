@@ -1,0 +1,179 @@
+/* ═══════════════════════════════════════════════════
+   FORMULÁRIO DE ADICIONAR
+═══════════════════════════════════════════════════ */
+.add-section {
+  animation: slideDown 0.45s var(--transition-bounce) both;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.add-form__field {
+  display: flex;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 6px 6px 18px;
+  box-shadow: var(--shadow);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.add-form__field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+}
+
+.add-form__input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.add-form__input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.add-form__btn {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: var(--transition-bounce);
+}
+
+.add-form__btn:hover {
+  background: var(--accent-hover);
+  transform: scale(1.08);
+}
+
+.add-form__btn:active {
+  transform: scale(0.95);
+}
+
+/* ═══════════════════════════════════════════════════
+   FORMULÁRIO — PRAZO (data + hora) + BOTÃO
+═══════════════════════════════════════════════════ */
+.add-form__row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: center;
+}
+
+.add-form__row--datetime {
+  margin-top: 0;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.add-form__row--submit {
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+
+.add-form__schedule {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+}
+
+.add-form__schedule-lead {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.add-form__schedule-lead strong {
+  font-weight: 700;
+}
+
+.add-form__tz-hint {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.add-form__tz-hint strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.add-form__datetime-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.add-form__datetime-field .add-form__date {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.add-form__datetime-field .add-form__time {
+  width: 100%;
+  max-width: 160px;
+  min-width: 120px;
+  box-sizing: border-box;
+}
+
+.schedule-field-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.add-form__date,
+.add-form__time {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  cursor: pointer;
+}
+
+.add-form__date:focus,
+.add-form__time:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Customização do picker nativo (Chrome/Edge) */
+::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
+  filter: var(--calendar-icon-filter, none);
+}
+
+[data-theme="dark"] {
+  --calendar-icon-filter: invert(1);
+}

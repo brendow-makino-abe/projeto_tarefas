@@ -1,0 +1,120 @@
+/* ═══════════════════════════════════════════════════
+   RESPONSIVO
+   Breakpoints:
+     tablet  → max-width: 768px
+     mobile  → max-width: 480px
+     pequeno → max-width: 360px
+═══════════════════════════════════════════════════ */
+
+/* ── Tablet (até 768px) ── */
+@media (max-width: 768px) {
+  .main {
+    padding-top: 24px;
+    padding-bottom: 60px;
+  }
+}
+
+/* ── Mobile (até 390px — iPhone 14/15, maioria dos Android modernos) ── */
+@media (max-width: 390px) {
+  /* Header */
+  .header__inner,
+  .main {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .header__title {
+    font-size: 1.3rem;
+  }
+
+  .main {
+    padding-top: 20px;
+    gap: 16px;
+  }
+
+  /* Formulário: input ocupa toda a largura */
+  .add-form__field {
+    padding: 5px 5px 5px 14px;
+  }
+
+  .add-form__input {
+    font-size: 0.95rem;
+    min-width: 0; /* evita overflow em flex */
+  }
+
+  /* Botão + maior para toque fácil */
+  .add-form__btn {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+  }
+
+  /* Filtros: distribuídos igualmente e sem cortar */
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .filter-btn {
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 0.75rem;
+  }
+
+  /* Itens da lista */
+  .task-item {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  /* Área de toque mínima de 44px (padrão Apple/Google) */
+  .task-item__check {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .task-item__delete {
+    opacity: 1;        /* sempre visível — sem hover em mobile */
+    width: 36px;
+    height: 36px;
+  }
+
+  .task-item__text {
+    font-size: 0.92rem;
+  }
+
+  /* Meta (contador + limpar):
+     flex-wrap garante que, se não couber lado a lado,
+     quebra pra baixo sozinho — sem forçar empilhamento */
+  .tasks-meta {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .tasks-meta__count,
+  .tasks-meta__clear {
+    font-size: 0.72rem;
+  }
+}
+
+/* ── Telas muito pequenas (até 360px — ex: Galaxy A series) ── */
+@media (max-width: 360px) {
+  .header__title {
+    font-size: 1.15rem;
+  }
+
+  .filter-btn {
+    font-size: 0.7rem;
+    padding: 7px 4px;
+  }
+
+  .task-item {
+    padding: 10px 12px;
+  }
+
+  .add-form__input::placeholder {
+    font-size: 0.88rem;
+  }
+}

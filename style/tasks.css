@@ -1,0 +1,281 @@
+/* ═══════════════════════════════════════════════════
+   LISTA DE TAREFAS
+═══════════════════════════════════════════════════ */
+.task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Item ── */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
+
+  /* Animação de entrada */
+  animation: taskIn 0.35s var(--transition-bounce) both;
+}
+
+@keyframes taskIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.task-item:hover {
+  box-shadow: var(--shadow-hover);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  transform: translateY(-1px);
+}
+
+/* ── Botão de check ── */
+.task-item__check {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-bounce);
+  color: transparent;
+}
+
+.task-item__check:hover {
+  border-color: var(--check-done);
+  background: var(--check-bg);
+  color: var(--check-done);
+  transform: scale(1.12);
+}
+
+/* ── Texto ── */
+.task-item__text {
+  flex: 1;
+  font-size: 0.97rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.45;
+  transition: color var(--transition);
+}
+
+/* ── Botão delete ── */
+.task-item__delete {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.task-item:hover .task-item__delete {
+  opacity: 1;
+}
+
+.task-item__delete:hover {
+  background: #fde8e8;
+  color: #c0392b;
+}
+
+[data-theme="dark"] .task-item__delete:hover {
+  background: #2a1010;
+  color: #e05050;
+}
+
+/* ── Estado: concluída ── */
+.task-item--done {
+  border-color: var(--check-bg);
+}
+
+.task-item--done .task-item__check {
+  background: var(--check-bg);
+  border-color: var(--check-done);
+  color: var(--check-done);
+}
+
+.task-item--done .task-item__text {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
+}
+
+/* ── Animação de conclusão ── */
+.task-item--completing {
+  animation: completeTask 0.4s var(--transition-bounce) both;
+}
+
+@keyframes completeTask {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.03); }
+  70%  { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+
+/* ── Animação de saída ── */
+.task-item--removing {
+  animation: taskOut 0.28s ease forwards;
+}
+
+@keyframes taskOut {
+  from { opacity: 1; transform: translateX(0) scale(1); max-height: 80px; }
+  to   { opacity: 0; transform: translateX(20px) scale(0.95); max-height: 0; padding: 0; margin: 0; }
+}
+
+/* ═══════════════════════════════════════════════════
+   ESTADO VAZIO
+═══════════════════════════════════════════════════ */
+.empty-state {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.empty-state--visible {
+  display: flex;
+  animation: fadeIn 0.4s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.empty-state__icon {
+  font-size: 2.4rem;
+  color: var(--text-muted);
+  opacity: 0.5;
+  margin-bottom: 4px;
+}
+
+.empty-state__text {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.empty-state__sub {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* ═══════════════════════════════════════════════════
+   TASK ITEM — FASE 2: corpo com meta
+═══════════════════════════════════════════════════ */
+.task-item__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0; /* evita overflow em flex */
+}
+
+.task-item__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.task-item__deadline {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+/* Badge Urgente — oculto por padrão */
+.task-item__badge {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: #fff3cd;
+  color: #7a5a00;
+  border: 1px solid #f0d060;
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+[data-theme="dark"] .task-item__badge {
+  background: #2a2000;
+  color: #f0c040;
+  border-color: #504000;
+}
+
+@keyframes badgePulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.6; }
+}
+
+/* Badge Atrasada — oculto por padrão */
+.task-item__overdue {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: #fde8e8;
+  color: #8b0000;
+  border: 1px solid #f0a0a0;
+}
+
+[data-theme="dark"] .task-item__overdue {
+  background: #2a0808;
+  color: #ff8080;
+  border-color: #500000;
+}
+
+/* Estado: urgente */
+.task-item--urgent {
+  border-color: #f0d060;
+}
+
+.task-item--urgent .task-item__badge {
+  display: inline-flex;
+}
+
+[data-theme="dark"] .task-item--urgent {
+  border-color: #504000;
+}
+
+/* Estado: atrasada */
+.task-item--overdue {
+  border-color: #f0a0a0;
+}
+
+.task-item--overdue .task-item__overdue {
+  display: inline-flex;
+}
+
+.task-item--overdue .task-item__badge {
+  display: none; /* se atrasada, só mostra "Atrasada" */
+}
+
+[data-theme="dark"] .task-item--overdue {
+  border-color: #500000;
+}

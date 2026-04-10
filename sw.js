@@ -20,8 +20,24 @@
      (Roadmap: Fase 3 com Firebase Cloud Messaging)
 ═══════════════════════════════════════════════════════════════ */
 
-const SW_VERSION  = 'todo-app-v2';
-const CACHE_URLS  = ['./', './index.html', './style/style.css', './app.js'];
+const SW_VERSION  = 'todo-app-v3';
+const CACHE_URLS  = [
+  './',
+  './index.html',
+  './app.js',
+  './style/index.css',
+  './style/tokens.css',
+  './style/base.css',
+  './style/buttons.css',
+  './style/header.css',
+  './style/layout.css',
+  './style/add-form.css',
+  './style/filters.css',
+  './style/tasks-meta.css',
+  './style/tasks.css',
+  './style/settings.css',
+  './style/responsive.css',
+];
 
 /* ─────────────────────────────────────────────────────────────
    INSTALAÇÃO

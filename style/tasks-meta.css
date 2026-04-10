@@ -1,0 +1,35 @@
+/* ═══════════════════════════════════════════════════
+   META (contagem + limpar)
+═══════════════════════════════════════════════════ */
+.tasks-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.tasks-meta__count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.tasks-meta__clear {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color var(--transition);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+
+.tasks-meta__clear:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
