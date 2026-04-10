@@ -25,11 +25,11 @@
       </div>
 
       <div class="header__actions">
-        <!-- Botão Configurações -->
-        <button class="btn-icon" id="btnSettings" aria-label="Configurações">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <circle cx="9" cy="9" r="2.5" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.22 3.22l1.41 1.41M13.37 13.37l1.41 1.41M3.22 14.78l1.41-1.41M13.37 4.63l1.41-1.41" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Botão Configurações — gear icon (padrão de mercado) -->
+        <button class="btn-icon btn-icon--settings" id="btnSettings" aria-label="Configurações">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
         </button>
 
@@ -47,35 +47,101 @@
   ═══════════════════════════════════════ -->
   <aside class="settings-panel" id="settingsPanel" aria-hidden="true">
     <div class="settings-panel__inner">
+
+      <!-- Cabeçalho do painel -->
       <div class="settings-panel__header">
-        <h2 class="settings-panel__title">Configurações</h2>
-        <button class="btn-icon" id="btnCloseSettings" aria-label="Fechar configurações">
+        <div class="settings-panel__header-brand">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <h2 class="settings-panel__title">Configurações</h2>
+        </div>
+        <button class="btn-icon settings-panel__close" id="btnCloseSettings" aria-label="Fechar configurações">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           </svg>
         </button>
       </div>
 
-      <!-- Gatilho do badge Urgente -->
+      <!-- Divider -->
+      <div class="settings-divider"></div>
+
+      <!-- Seção: Alertas de urgência -->
       <div class="settings-group">
-        <label class="settings-label">
-          ⚡ Badge "Urgente" aparece com quanto de antecedência?
-        </label>
-        <div class="settings-options" id="urgencyOptions">
-          <button class="settings-option" data-urgency="60">1 hora antes</button>
-          <button class="settings-option settings-option--active" data-urgency="1440">1 dia antes</button>
+        <div class="settings-group__header">
+          <span class="settings-group__icon">⚡</span>
+          <div>
+            <p class="settings-label">Badge Urgente</p>
+            <p class="settings-description">Quando o alerta de prazo aparece</p>
+          </div>
+        </div>
+        <div class="settings-toggle-group" id="urgencyOptions">
+          <button class="settings-toggle" data-urgency="60">
+            <span class="settings-toggle__dot"></span>
+            <span class="settings-toggle__label">1 hora antes</span>
+          </button>
+          <button class="settings-toggle settings-toggle--active" data-urgency="1440">
+            <span class="settings-toggle__dot"></span>
+            <span class="settings-toggle__label">1 dia antes</span>
+          </button>
         </div>
       </div>
 
-      <!-- Info sobre notificações -->
+      <!-- Divider -->
+      <div class="settings-divider"></div>
+
+      <!-- Seção: Notificações -->
       <div class="settings-group">
-        <label class="settings-label">🔔 Notificações</label>
-        <p class="settings-info">
-          Alertas disparados enquanto o app está aberto:<br>
-          às 00:00 do dia · 1h antes · 30min antes · no prazo
-        </p>
-        <button class="btn-notify-test" id="btnTestNotify">Testar notificação</button>
+        <div class="settings-group__header">
+          <span class="settings-group__icon">🔔</span>
+          <div>
+            <p class="settings-label">Notificações</p>
+            <p class="settings-description">Alertas enquanto o app está aberto</p>
+          </div>
+        </div>
+        <div class="settings-info-card">
+          <div class="settings-info-card__row">
+            <span class="settings-info-card__bullet">—</span>
+            <span>Às 00:00 do dia do prazo</span>
+          </div>
+          <div class="settings-info-card__row">
+            <span class="settings-info-card__bullet">—</span>
+            <span>1 hora antes</span>
+          </div>
+          <div class="settings-info-card__row">
+            <span class="settings-info-card__bullet">—</span>
+            <span>30 minutos antes</span>
+          </div>
+          <div class="settings-info-card__row">
+            <span class="settings-info-card__bullet">—</span>
+            <span>No momento exato</span>
+          </div>
+        </div>
+        <button class="btn-test-notify" id="btnTestNotify">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          Testar notificação
+        </button>
       </div>
+
+      <!-- Divider -->
+      <div class="settings-divider"></div>
+
+      <!-- Seção: Sobre -->
+      <div class="settings-group">
+        <div class="settings-group__header">
+          <span class="settings-group__icon">ℹ️</span>
+          <div>
+            <p class="settings-label">Sobre</p>
+            <p class="settings-description">Portfólio · Engenharia de Software</p>
+          </div>
+        </div>
+        <p class="settings-version">tasks. v2.0</p>
+      </div>
+
     </div>
   </aside>
   <div class="settings-overlay" id="settingsOverlay"></div>
@@ -181,6 +247,9 @@
       </button>
     </li>
   </template>
+
+  <!-- Toast de feedback visual -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Flatpickr — date/time picker -->
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>

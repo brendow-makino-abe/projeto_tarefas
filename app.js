@@ -650,20 +650,24 @@ settingsOverlay.addEventListener('click', closeSettings);
 
 // Opções de urgência — troca o gatilho do badge
 document.getElementById('urgencyOptions').addEventListener('click', (e) => {
-  const btn = e.target.closest('.settings-option');
+  const btn = e.target.closest('.settings-toggle');
   if (!btn) return;
 
   const minutes = Number(btn.dataset.urgency);
   state.urgencyMinutes = minutes;
   saveSettings();
 
-  // Atualiza visual dos botões
-  document.querySelectorAll('.settings-option').forEach(b => {
-    b.classList.toggle('settings-option--active', b.dataset.urgency === String(minutes));
+  // Atualiza visual dos toggles
+  document.querySelectorAll('.settings-toggle').forEach(b => {
+    b.classList.toggle('settings-toggle--active', b.dataset.urgency === String(minutes));
   });
 
   // Atualiza badges imediatamente sem esperar o próximo tick
   refreshUrgencyClasses();
+
+  // Feedback visual
+  const label = minutes === 60 ? '1 hora antes' : '1 dia antes';
+  showToast(`⚡ Badge urgente: ${label}`, 'success');
 });
 
 // Botão de teste de notificação
@@ -671,8 +675,9 @@ document.getElementById('btnTestNotify').addEventListener('click', async () => {
   const granted = await requestNotificationPermission();
   if (granted) {
     fireNotification('✅ Notificações ativas!', 'Os alertas do Todo App estão funcionando.');
+    showToast('✅ Notificação disparada com sucesso!', 'success');
   } else {
-    alert('Permissão de notificação negada. Habilite nas configurações do navegador.');
+    showToast('🚫 Permissão negada. Habilite nas configurações do navegador.', 'error');
   }
 });
 
@@ -680,12 +685,46 @@ document.getElementById('btnTestNotify').addEventListener('click', async () => {
  * Aplica o estado salvo nas opções do painel ao carregar.
  */
 function syncSettingsUI() {
-  document.querySelectorAll('.settings-option').forEach(btn => {
+  document.querySelectorAll('.settings-toggle').forEach(btn => {
     btn.classList.toggle(
-      'settings-option--active',
+      'settings-toggle--active',
       Number(btn.dataset.urgency) === state.urgencyMinutes
     );
   });
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   TOAST — sistema de feedback visual
+   Exibe mensagens temporárias no canto da tela.
+   Uso: showToast('Mensagem', 'success' | 'error' | 'info')
+─────────────────────────────────────────────────────────────*/
+
+/**
+ * Exibe um toast na tela por 3 segundos.
+ * @param {string} message  — texto da mensagem
+ * @param {'success'|'error'|'info'} type — estilo visual
+ */
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast--${type}`;
+  toast.textContent = message;
+
+  container.appendChild(toast);
+
+  // Força reflow para a animação de entrada funcionar
+  toast.getBoundingClientRect();
+  toast.classList.add('toast--visible');
+
+  // Remove após 3s com animação de saída
+  setTimeout(() => {
+    toast.classList.remove('toast--visible');
+    toast.classList.add('toast--hiding');
+    toast.addEventListener('animationend', () => toast.remove(), { once: true });
+  }, 3000);
 }
 
 

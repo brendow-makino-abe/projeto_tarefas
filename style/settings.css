@@ -1,127 +1,392 @@
 /* ═══════════════════════════════════════════════════
-   PAINEL DE CONFIGURAÇÕES
+   PAINEL DE CONFIGURAÇÕES — redesenhado
+   Hierarquia tipográfica clara, toggles modernos,
+   espaçamento consistente via Flexbox
 ═══════════════════════════════════════════════════ */
+
+/* ── Overlay ── */
 .settings-overlay {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.3);
   z-index: 200;
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 
 .settings-overlay--visible {
   display: block;
-  animation: fadeIn 0.2s ease both;
+  animation: overlayFadeIn 0.25s ease both;
 }
 
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Painel lateral com slide suave ── */
 .settings-panel {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(340px, 90vw);
+  width: min(360px, 92vw);
   background: var(--bg-card);
   border-left: 1.5px solid var(--border);
   z-index: 201;
   transform: translateX(100%);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: -4px 0 32px rgba(0,0,0,0.12);
+  /* Curva de ease-out acelerado — imita painéis nativos iOS */
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: -8px 0 40px rgba(0, 0, 0, 0.12);
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .settings-panel--open {
   transform: translateX(0);
 }
 
+/* ── Inner: layout em coluna com Flexbox ── */
 .settings-panel__inner {
-  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 0;
+  min-height: 100%;
+  padding-bottom: 32px;
 }
 
+/* ── Cabeçalho sticky do painel ── */
 .settings-panel__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 24px 24px 20px;
+  position: sticky;
+  top: 0;
+  background: var(--bg-card);
+  z-index: 1;
+}
+
+.settings-panel__header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+.settings-panel__header-brand svg {
+  flex-shrink: 0;
 }
 
 .settings-panel__title {
-  font-size: 1.1rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
+.settings-panel__close {
+  width: 34px;
+  height: 34px;
+}
+
+/* ── Divisor ── */
+.settings-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0 24px;
+  flex-shrink: 0;
+}
+
+/* ── Grupo de configuração ── */
 .settings-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
+  padding: 24px;
 }
 
+/* Cabeçalho de cada grupo: ícone + textos alinhados via Flexbox */
+.settings-group__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.settings-group__icon {
+  font-size: 1.1rem;
+  line-height: 1;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+/* ── Hierarquia tipográfica ── */
 .settings-label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0;
 }
 
-.settings-options {
+.settings-description {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+/* ═══════════════════════════════════════════════════
+   TOGGLES MODERNOS
+   Substituem os botões simples da versão anterior.
+   Dot indicador + label + efeito de fundo no hover.
+═══════════════════════════════════════════════════ */
+.settings-toggle-group {
   display: flex;
   gap: 8px;
 }
 
-.settings-option {
+.settings-toggle {
   flex: 1;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text-muted);
   cursor: pointer;
-  transition: var(--transition);
-  text-align: center;
+  transition: all var(--transition);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
 }
 
-.settings-option:hover {
+/* Efeito de fundo sutil no hover via pseudo-elemento */
+.settings-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent-soft);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.settings-toggle:hover::before {
+  opacity: 1;
+}
+
+.settings-toggle:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-.settings-option--active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+/* O dot indicador: círculo pequeno à esquerda */
+.settings-toggle__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  flex-shrink: 0;
+  transition: all var(--transition);
+  position: relative;
+  z-index: 1;
 }
 
-.settings-info {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  line-height: 1.7;
+.settings-toggle__label {
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+}
+
+/* Estado ATIVO: dot preenchido + halo de cor */
+.settings-toggle--active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.settings-toggle--active::before {
+  opacity: 0;
+}
+
+.settings-toggle--active .settings-toggle__dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* ── Card de info de notificações ── */
+.settings-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px 16px;
   background: var(--surface);
-  padding: 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
 }
 
-.btn-notify-test {
+.settings-info-card__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-  cursor: pointer;
-  transition: var(--transition);
-  align-self: flex-start;
+  font-size: 0.775rem;
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
-.btn-notify-test:hover {
+.settings-info-card__bullet {
+  color: var(--accent);
+  font-weight: 700;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+/* ── Botão de teste com efeito de preenchimento ── */
+.btn-test-notify {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transition: color var(--transition);
+  align-self: flex-start;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Efeito de preenchimento da esquerda para a direita */
+.btn-test-notify::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: var(--accent);
+  transform: translateX(-100%);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-test-notify:hover::before {
+  transform: translateX(0);
+}
+
+.btn-test-notify:hover {
   color: #fff;
+}
+
+.btn-test-notify svg,
+.btn-test-notify span {
+  position: relative;
+  z-index: 1;
+}
+
+/* Versão no rodapé do painel */
+.settings-version {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  opacity: 0.5;
+  letter-spacing: 0.04em;
+}
+
+/* ═══════════════════════════════════════════════════
+   TOAST — sistema de feedback visual
+   Aparece no canto inferior direito da tela.
+   Três variantes: success, error, info.
+═══════════════════════════════════════════════════ */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 13px 18px;
+  border-radius: var(--radius);
+  border: 1.5px solid transparent;
+  box-shadow: var(--shadow-hover);
+  max-width: 320px;
+  line-height: 1.45;
+  /* Estado inicial — invisível e deslocado */
+  opacity: 0;
+  transform: translateX(24px) scale(0.96);
+}
+
+.toast--success {
+  background: var(--bg-card);
+  border-color: var(--check-done);
+  color: var(--check-done);
+}
+
+.toast--error {
+  background: var(--bg-card);
+  border-color: #e05050;
+  color: #e05050;
+}
+
+[data-theme="dark"] .toast--error {
+  border-color: #ff7070;
+  color: #ff7070;
+}
+
+.toast--info {
+  background: var(--bg-card);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Animação de entrada: slide + bounce */
+.toast--visible {
+  animation: toastIn 0.35s var(--transition-bounce) forwards;
+}
+
+/* Animação de saída: slide para fora */
+.toast--hiding {
+  animation: toastOut 0.25s ease forwards;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(24px) scale(0.96); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to   { opacity: 0; transform: translateX(24px) scale(0.94); }
+}
+
+/* ── Micro-animação: engrenagem gira 90° no hover ── */
+.btn-icon--settings:hover svg {
+  animation: gearSpin 0.55s ease-in-out;
+}
+
+@keyframes gearSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(90deg); }
 }
