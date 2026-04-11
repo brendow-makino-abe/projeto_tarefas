@@ -246,18 +246,29 @@ function createTaskElement(task) {
 function render() {
   const filtered = getFilteredTasks();
 
-  // Limpa a lista atual
+  // Limpar a lista atual
   taskList.innerHTML = '';
 
-  // Mostra estado vazio ou a lista
+  // Estado vazio
   if (filtered.length === 0) {
     emptyState.classList.add('empty-state--visible');
   } else {
     emptyState.classList.remove('empty-state--visible');
-    filtered.forEach(task => {
-      taskList.appendChild(createTaskElement(task));
-    });
   }
+
+  // Usa DocumentFragment para melhor performance e evita múltiplas repaints
+  const fragment = document.createDocumentFragment();
+  filtered.forEach(task => {
+    const li = createTaskElement(task); // Cria <li class="task-item"> já com a animação
+    fragment.appendChild(li);
+  });
+
+  // Insere tudo de uma vez
+  taskList.appendChild(fragment);
+
+  // Força um reflow (read offsetHeight) para garantir que o navegador
+  // processe o estilo antes de pintar – isso dispara a animação CSS
+  taskList.offsetHeight;
 
   // Atualiza o contador (conta apenas as NÃO concluídas)
   updateCounter();
@@ -550,7 +561,7 @@ function fireNotification(title, body) {
  *
  * @param {Object} task
  */
-function scheduleNotifications(task) {
+function scheduleNotification(task) {
   if (!task.deadline || task.done) return;
 
   const deadlineMs = new Date(task.deadline).getTime();
@@ -617,11 +628,16 @@ function scheduleNotifications(task) {
  * Necessário porque os setTimeout são perdidos ao recarregar.
  */
 function scheduleAllNotifications() {
+  // Re‑agenda todas as notificações usando a nova função scheduleNotification
   state.tasks.forEach(task => {
     if (!task.done) scheduleNotifications(task);
   });
 }
 
+function scheduleNotifications(task) {
+  if (!task.deadline || task.done) return;
+  scheduleNotification(task);
+}
 
 /* ─────────────────────────────────────────────────────────────
    10. PAINEL DE CONFIGURAÇÕES
