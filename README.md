@@ -1,0 +1,44 @@
+# Todo App
+
+Um gerenciador de tarefas simples e elegante com notificações de prazo.
+
+![Screenshot do App](./screenshot.png)
+
+## Funcionalidades
+
+- Adicionar tarefas com prazos
+- Marcar tarefas como concluídas
+- Filtrar por status (Todas / Pendentes / Concluídas)
+- Alternar entre tema claro/escuro
+- Notificações locais para prazos próximos
+- Funciona offline (PWA)
+
+## Tecnologias
+
+- **HTML5** - Estrutura semântica
+- **CSS3** - Variáveis customizadas, animações
+- **JavaScript Vanilla** - Sem frameworks
+- **Service Worker** - Suporte offline
+
+## Sobre
+
+Este projeto foi desenvolvido por **Brendow Makino** como portfólio de aprendizado, com auxílio de IA para revisão de código e debug.
+
+## Como executar
+
+Basta abrir o `index.html` no navegador:
+
+```bash
+# Ou use um servidor HTTP simples
+npx http-server
+```
+
+## Melhorias futuras
+
+- [ ] Arrastar e soltar para reordenar tarefas
+- [ ] Exportar tarefas para JSON
+- [ ] Tarefas recorrentes
+
+---
+
+Feito com ❤️ para fins de aprendizado.
