@@ -127,7 +127,7 @@ function formatDeadline(isoString) {
  */
 function nowBrasilia() {
   const TZ_OFFSET_MS = -3 * 60 * 60 * 1000;
-  return new Date(Date.now() + TZ_OFFSET_MS);
+  return new Date(Date.now() - TZ_OFFSET_MS);
 }
 
 /**
@@ -315,7 +315,7 @@ function addTask(text, deadline) {
   saveTasks();
 
   // Agenda as 4 notificações para esta tarefa
-  scheduleNotifications(newTask);
+  scheduleNotification(newTask);
 
   render();
 }
@@ -628,15 +628,10 @@ function scheduleNotification(task) {
  * Necessário porque os setTimeout são perdidos ao recarregar.
  */
 function scheduleAllNotifications() {
-  // Re‑agenda todas as notificações usando a nova função scheduleNotification
+  // Re‑agenda todas as notificações
   state.tasks.forEach(task => {
-    if (!task.done) scheduleNotifications(task);
+    if (!task.done && task.deadline) scheduleNotification(task);
   });
-}
-
-function scheduleNotifications(task) {
-  if (!task.deadline || task.done) return;
-  scheduleNotification(task);
 }
 
 /* ─────────────────────────────────────────────────────────────
