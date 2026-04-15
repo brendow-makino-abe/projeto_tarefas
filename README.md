@@ -1,8 +1,9 @@
 # Daily tasks.
 
 Um gerenciador de tarefas simples e elegante com notificações de prazo.
-
-<img src="./preview-readme/preview.png" alt = "Preview do Projeto Daily tasks." width="500" />
+<div align="center">
+<img src="./preview-readme/preview.png" alt = "Preview do Projeto Daily tasks." width="700" />
+</div>
 
 ## Funcionalidades
 
