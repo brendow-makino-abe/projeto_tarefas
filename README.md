@@ -1,8 +1,8 @@
-# Todo App
+# Daily tasks.
 
 Um gerenciador de tarefas simples e elegante com notificações de prazo.
 
-![Screenshot do App](./screenshot.png)
+<img src="./preview-readme/preview.png" alt = "Preview do Projeto Daily tasks." width="500" />
 
 ## Funcionalidades
 
