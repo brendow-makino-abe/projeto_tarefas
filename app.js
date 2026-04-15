@@ -113,17 +113,19 @@ function loadSettings() {
  * @returns {string}
  */
 function formatDeadline(isoString) {
-  const d     = new Date(isoString);
-  const day   = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const hour  = String(d.getHours()).padStart(2, '0');
-  const min   = String(d.getMinutes()).padStart(2, '0');
-  return `${day}/${month} às ${hour}:${min}`;
+  // Converte "YYYY-MM-DDTHH:MM" → componentes manualmente
+  // Isso evita bugs de fuso horário, pois o valor já é local por design
+  const [datePart, timePart] = isoString.split('T');
+  const [year, month, day] = datePart.split('-');
+  return `${day}/${month} às ${timePart}`;
 }
 
 /**
  * Retorna a data atual no fuso de Brasília (UTC-3).
  * Usado para comparar com os prazos das tarefas.
+ *
+ * NOTA: como os prazos são salvos como "YYYY-MM-DDTHH:MM"
+ * sem timezone, as comparações usam o fuso local do dispositivo.
  */
 function nowBrasilia() {
   const TZ_OFFSET_MS = -3 * 60 * 60 * 1000;
@@ -138,16 +140,16 @@ function nowBrasilia() {
  * @returns {string}
  */
 function friendlyDate(isoString) {
-  const deadline = new Date(isoString);
-  const today    = nowBrasilia();
-  const tomorrow = new Date(today);
+  // Usa os componentes da string ISO diretamente (já é local)
+  const [datePart] = isoString.split('T');
+  const [dYear, dMonth, dDay] = datePart.split('-').map(Number);
+
+  const today    = new Date();
+  const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
 
-  const dDay   = deadline.getDate();
-  const dMonth = deadline.getMonth();
-
-  if (dDay === today.getDate()    && dMonth === today.getMonth())    return 'hoje';
-  if (dDay === tomorrow.getDate() && dMonth === tomorrow.getMonth()) return 'amanhã';
+  if (dYear === today.getFullYear() && dMonth === today.getMonth() + 1 && dDay === today.getDate()) return 'hoje';
+  if (dYear === tomorrow.getFullYear() && dMonth === tomorrow.getMonth() + 1 && dDay === tomorrow.getDate()) return 'amanhã';
 
   return formatDeadline(isoString);
 }
@@ -571,11 +573,10 @@ function scheduleNotification(task) {
   const alerts = [
     {
       key:    'midnight',
-      // às 00:00 do dia do prazo
+      // às 00:00 do dia do prazo (calculado via string para evitar fuso)
       timeMs: (() => {
-        const d = new Date(task.deadline);
-        d.setHours(0, 0, 0, 0);
-        return d.getTime();
+        const [datePart] = task.deadline.split('T');
+        return new Date(`${datePart}T00:00:00`).getTime();
       })(),
       title:  '📋 Lembrete de hoje',
       body:   `Hoje você tem: ${task.text}`,

@@ -12,6 +12,11 @@
     padding-top: 24px;
     padding-bottom: 60px;
   }
+
+  /* Botão delete sempre visível — em tablet não há hover */
+  .task-item__delete {
+    opacity: 1;
+  }
 }
 
 /* ── Mobile (até 390px — iPhone 14/15, maioria dos Android modernos) ── */

@@ -11,7 +11,7 @@ Um gerenciador de tarefas simples e elegante com notificações de prazo.
 - Filtrar por status (Todas / Pendentes / Concluídas)
 - Alternar entre tema claro/escuro
 - Notificações locais para prazos próximos
-- Funciona offline (PWA)
+- Suporte offline (Service Worker)
 
 ## Tecnologias
 
@@ -23,6 +23,12 @@ Um gerenciador de tarefas simples e elegante com notificações de prazo.
 ## Sobre
 
 Este projeto foi desenvolvido por **Brendow Makino** como portfólio de aprendizado, com auxílio de IA para revisão de código e debug.
+
+## Limitações conhecidas
+
+- **Notificações no iOS** — O Safari não suporta `showNotification` via Service Worker. Notificações funcionam apenas enquanto a aba está aberta. (Limitação do navegador, não do app.)
+- **PWA parcial** — O Service Worker funciona, mas ainda falta o `manifest.json` para instalação na tela inicial. (Planejado para próxima versão.)
+- **Prazos em fusos diferentes** — Os prazos são salvos no fuso local do dispositivo. Se o usuário mudar de fuso, os horários podem não corresponder ao esperado.
 
 ## Como executar
 
